@@ -1,64 +1,77 @@
 package ie.fio.dave.digiwebusage;
 
+import static android.content.Context.MODE_PRIVATE;
+
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
-import android.support.v7.app.AppCompatActivity;
 import android.view.View;
 import android.widget.EditText;
+import androidx.appcompat.app.AppCompatActivity;
 
-
-public class DigiwebUsage extends AppCompatActivity
-{
-  public DigiwebUsage()
-  {
-
-  }
-
+/** Main screen for entering the Digiweb forum and broadband credentials. */
+public final class DigiwebUsage extends AppCompatActivity {
   @Override
-  protected void onCreate(Bundle savedInstanceState)
-  {
+  protected void onCreate(final Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
     setContentView(R.layout.activity_main);
 
     DigiwebShared.appcontext = this.getApplicationContext();
     DigiwebShared.app = this;
 
-    SharedPreferences credentials = DigiwebShared.appcontext.getSharedPreferences("digiweb_preferences", DigiwebShared.appcontext.MODE_PRIVATE);
+    String prefsName = "digiweb_preferences";
+    SharedPreferences prefs = getSharedPreferences(prefsName, MODE_PRIVATE);
 
-    EditText edtText1 = (EditText) this.findViewById(R.id.forumusernameeditbox);
-    edtText1.setText(credentials.getString("forumusernameeditbox", ""));
+    EditText edtText1 = (EditText) findViewById(R.id.forumusernameeditbox);
+    edtText1.setText(prefs.getString("forumusernameeditbox", ""));
 
-    EditText edtText2 = (EditText) this.findViewById(R.id.forumpasswordeditbox);
-    edtText2.setText(credentials.getString("forumpasswordeditbox", ""));
+    EditText edtText2 = (EditText) findViewById(R.id.forumpasswordeditbox);
+    edtText2.setText(prefs.getString("forumpasswordeditbox", ""));
 
-    EditText edtText3 = (EditText) this.findViewById(R.id.broadbandusernameeditbox);
-    edtText3.setText(credentials.getString("broadbandusernameeditbox", ""));
+    EditText edtText3 = (EditText) findViewById(R.id.broadbandusernameeditbox);
+    edtText3.setText(prefs.getString("broadbandusernameeditbox", ""));
 
-    EditText edtText4 = (EditText) this.findViewById(R.id.broadbandpasswordeditbox);
-    edtText4.setText(credentials.getString("broadbandpasswordeditbox", ""));
+    EditText edtText4 = (EditText) findViewById(R.id.broadbandpasswordeditbox);
+    edtText4.setText(prefs.getString("broadbandpasswordeditbox", ""));
   }
 
-  public void onSavedConnectClick(View view)
-  {
-    SharedPreferences userDetails = this.getApplicationContext().getSharedPreferences("digiweb_preferences", DigiwebShared.appcontext.MODE_PRIVATE);
-    SharedPreferences.Editor edit = userDetails.edit();
+  /**
+   * Saves the entered credentials and starts the usage lookup.
+   *
+   * @param view the button that was clicked
+   */
+  public void onSavedConnectClick(final View view) {
+    String prefsName = "digiweb_preferences";
+    SharedPreferences stored = getSharedPreferences(prefsName, MODE_PRIVATE);
+    SharedPreferences.Editor edit = stored.edit();
     edit.clear();
-    edit.putString("forumusernameeditbox", ((EditText) this.findViewById(R.id.forumusernameeditbox)).getText().toString().trim());
-    edit.putString("forumpasswordeditbox", ((EditText) this.findViewById(R.id.forumpasswordeditbox)).getText().toString().trim());
-    edit.putString("broadbandusernameeditbox", ((EditText) this.findViewById(R.id.broadbandusernameeditbox)).getText().toString().trim());
-    edit.putString("broadbandpasswordeditbox", ((EditText) this.findViewById(R.id.broadbandpasswordeditbox)).getText().toString().trim());
+    EditText fu = (EditText) findViewById(R.id.forumusernameeditbox);
+    edit.putString("forumusernameeditbox", trimmed(fu));
+    EditText fp = (EditText) findViewById(R.id.forumpasswordeditbox);
+    edit.putString("forumpasswordeditbox", trimmed(fp));
+    EditText bbUser = (EditText) findViewById(R.id.broadbandusernameeditbox);
+    edit.putString("broadbandusernameeditbox", trimmed(bbUser));
+    EditText bp = (EditText) findViewById(R.id.broadbandpasswordeditbox);
+    edit.putString("broadbandpasswordeditbox", trimmed(bp));
     edit.commit();
 
     new DigiWebAsync().execute("Save");
   }
 
-  public void onDigiwebForumsClick(View view)
-  {
+  /**
+   * Opens the Digiweb support forums in the browser.
+   *
+   * @param view the button that was clicked
+   */
+  public void onDigiwebForumsClick(final View view) {
     String url = "http://support.smarttelecom.ie/forums/";
     Intent i = new Intent(Intent.ACTION_VIEW);
     i.setData(Uri.parse(url));
     startActivity(i);
+  }
+
+  private static String trimmed(final EditText field) {
+    return field.getText().toString().trim();
   }
 }
