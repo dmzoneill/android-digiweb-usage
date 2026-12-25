@@ -50,8 +50,8 @@ public final class DigiwebUsage extends AppCompatActivity {
     edit.putString("forumusernameeditbox", trimmed(fu));
     EditText fp = (EditText) findViewById(R.id.forumpasswordeditbox);
     edit.putString("forumpasswordeditbox", trimmed(fp));
-    EditText bu = (EditText) findViewById(R.id.broadbandusernameeditbox);
-    edit.putString("broadbandusernameeditbox", trimmed(bu));
+    EditText bbUser = (EditText) findViewById(R.id.broadbandusernameeditbox);
+    edit.putString("broadbandusernameeditbox", trimmed(bbUser));
     EditText bp = (EditText) findViewById(R.id.broadbandpasswordeditbox);
     edit.putString("broadbandpasswordeditbox", trimmed(bp));
     edit.commit();
